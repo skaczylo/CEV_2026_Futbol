@@ -1,0 +1,39 @@
+\begin{figure}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{cl cccc}
+    & & \small ball & \small player & \small ref. & \small bg \\
+    \cline{3-6}
+    \multirow{4}{*}{\rotatebox{90}{\small\textit{Predicción}}}
+    & \small ball
+      & \cellcolor{bl7}\color{white}.68
+      & \cellcolor{bl0}
+      & \cellcolor{bl0}.01
+      & \cellcolor{bl1}.10 \\
+    & \small player
+      & \cellcolor{bl0}
+      & \cellcolor{bl8}\color{white}.97
+      & \cellcolor{bl2}.20
+      & \cellcolor{bl7}\color{white}.70 \\
+    & \small ref.
+      & \cellcolor{bl0}.02
+      & \cellcolor{bl0}.01
+      & \cellcolor{bl7}\color{white}.74
+      & \cellcolor{bl2}.20 \\
+    & \small bg
+      & \cellcolor{bl3}.30
+      & \cellcolor{bl0}.02
+      & \cellcolor{bl0}.05
+      & \cellcolor{bl0} \\
+    \cline{3-6}
+    & & \multicolumn{4}{c}{\small\textit{Real}} \\
+  \end{tabular}
+  \caption{Entrenamiento~1: matriz de confusión normalizada sobre el test propio. La mejora
+  respecto al Entrenamiento~0 es visible en toda la diagonal: el balón sube de 0.31 a 0.68,
+  el jugador de 0.89 a 0.97 y el árbitro de 0.35 a 0.74. El error más frecuente del modelo
+  anterior (balón clasificado como fondo, 0.64) se reduce a la mitad (0.30), aunque sigue
+  siendo el principal punto débil del sistema.}
+  \label{fig:matriz1_propio}
+\end{figure}

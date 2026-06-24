@@ -1,0 +1,78 @@
+\begin{figure}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.5}
+  %
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \small\textbf{Test Propio}\\[6pt]
+    \begin{tabular}{cl cccc}
+      & & \small ball & \small player & \small ref. & \small bg \\
+      \cline{3-6}
+      \multirow{4}{*}{\rotatebox{90}{\small\textit{Predicción}}}
+      & \small ball
+        & \cellcolor{bl7}\color{white}.68
+        & \cellcolor{bl0}
+        & \cellcolor{bl0}.01
+        & \cellcolor{bl1}.10 \\
+      & \small player
+        & \cellcolor{bl0}
+        & \cellcolor{bl8}\color{white}.97
+        & \cellcolor{bl2}.20
+        & \cellcolor{bl7}\color{white}.70 \\
+      & \small ref.
+        & \cellcolor{bl0}.02
+        & \cellcolor{bl0}.01
+        & \cellcolor{bl7}\color{white}.74
+        & \cellcolor{bl2}.20 \\
+      & \small bg
+        & \cellcolor{bl3}.30
+        & \cellcolor{bl0}.02
+        & \cellcolor{bl0}.05
+        & \cellcolor{bl0} \\
+      \cline{3-6}
+      & & \multicolumn{4}{c}{\small\textit{Real}} \\
+    \end{tabular}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \small\textbf{Test SoccerNet}\\[6pt]
+    \begin{tabular}{cl cccc}
+      & & \small ball & \small player & \small ref. & \small bg \\
+      \cline{3-6}
+      \multirow{4}{*}{\rotatebox{90}{\small\textit{Predicción}}}
+      & \small ball
+        & \cellcolor{bl3}.29
+        & \cellcolor{bl0}
+        & \cellcolor{bl0}
+        & \cellcolor{bl3}.29 \\
+      & \small player
+        & \cellcolor{bl0}
+        & \cellcolor{bl8}\color{white}.96
+        & \cellcolor{bl1}.14
+        & \cellcolor{bl5}\color{white}.55 \\
+      & \small ref.
+        & \cellcolor{bl0}
+        & \cellcolor{bl0}
+        & \cellcolor{bl7}\color{white}.80
+        & \cellcolor{bl1}.16 \\
+      & \small bg
+        & \cellcolor{bl7}\color{white}.71
+        & \cellcolor{bl0}.04
+        & \cellcolor{bl0}.06
+        & \cellcolor{bl0} \\
+      \cline{3-6}
+      & & \multicolumn{4}{c}{\small\textit{Real}} \\
+    \end{tabular}
+  \end{minipage}
+  \caption{Entrenamiento~1: matrices de confusión normalizadas sobre el test propio (izquierda)
+  y el test SoccerNet (derecha). En el test propio toda la diagonal mejora respecto al
+  Entrenamiento~0: balón de 0.31 a 0.68, árbitro de 0.35 a 0.74 y jugador de 0.89 a 0.97;
+  además, los balones perdidos como fondo se reducen a la mitad (0.64→0.30). En SoccerNet el
+  avance más destacado es el del árbitro (0.24→0.80), mientras que el balón permanece igual
+  (0.30→0.29), confirmando que el aprendizaje activo mejoró su detección en contextos de
+  YouTube pero no en el dominio más homogéneo de SoccerNet.}
+  \label{fig:matrices1}
+\end{figure}

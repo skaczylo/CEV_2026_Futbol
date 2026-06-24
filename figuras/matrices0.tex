@@ -1,0 +1,74 @@
+\begin{figure}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.5}
+  %
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \small\textbf{Test Propio}\\[6pt]
+    \begin{tabular}{cl cccc}
+      & & \small ball & \small player & \small ref. & \small bg \\
+      \cline{3-6}
+      \multirow{4}{*}{\rotatebox{90}{\small\textit{Predicción}}}
+      & \small ball
+        & \cellcolor{bl3}.31
+        & \cellcolor{bl0}
+        & \cellcolor{bl0}
+        & \cellcolor{bl0}.07 \\
+      & \small player
+        & \cellcolor{bl0}.04
+        & \cellcolor{bl8}\color{white}.89
+        & \cellcolor{bl5}\color{white}.51
+        & \cellcolor{bl7}\color{white}.79 \\
+      & \small ref.
+        & \cellcolor{bl0}.01
+        & \cellcolor{bl0}.05
+        & \cellcolor{bl3}.35
+        & \cellcolor{bl1}.15 \\
+      & \small bg
+        & \cellcolor{bl7}\color{white}.64
+        & \cellcolor{bl0}.06
+        & \cellcolor{bl1}.13
+        & \cellcolor{bl0} \\
+      \cline{3-6}
+      & & \multicolumn{4}{c}{\small\textit{Real}} \\
+    \end{tabular}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \small\textbf{Test SoccerNet}\\[6pt]
+    \begin{tabular}{cl cccc}
+      & & \small ball & \small player & \small ref. & \small bg \\
+      \cline{3-6}
+      \multirow{4}{*}{\rotatebox{90}{\small\textit{Predicción}}}
+      & \small ball
+        & \cellcolor{bl3}.30
+        & \cellcolor{bl0}
+        & \cellcolor{bl0}
+        & \cellcolor{bl1}.15 \\
+      & \small player
+        & \cellcolor{bl0}
+        & \cellcolor{bl8}\color{white}.95
+        & \cellcolor{bl6}\color{white}.63
+        & \cellcolor{bl7}\color{white}.69 \\
+      & \small ref.
+        & \cellcolor{bl0}
+        & \cellcolor{bl0}
+        & \cellcolor{bl2}.24
+        & \cellcolor{bl1}.15 \\
+      & \small bg
+        & \cellcolor{bl7}\color{white}.70
+        & \cellcolor{bl0}.04
+        & \cellcolor{bl1}.13
+        & \cellcolor{bl0} \\
+      \cline{3-6}
+      & & \multicolumn{4}{c}{\small\textit{Real}} \\
+    \end{tabular}
+  \end{minipage}
+  \caption{Entrenamiento~0: matrices de confusión normalizadas sobre el test propio (izquierda)
+  y el test SoccerNet (derecha). El balón se clasifica como fondo en la mayoría de los casos
+  (0.64\,/\,0.70) y el árbitro se confunde sistemáticamente con jugadores en ambos conjuntos.}
+  \label{fig:matriz0}
+\end{figure}

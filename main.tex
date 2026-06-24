@@ -1,0 +1,736 @@
+% -----------------------------------------------------------------------------
+%
+% CEV 2026 (https://secivi.org/cev/)
+% 12 páginas
+%
+% -----------------------------------------------------------------------------
+
+%% The first command in your LaTeX source must be the \documentclass command.
+%%
+%% Options:
+%% twocolumn : Two column layout. Do not use twocolumn for papers submitted to CEUR-WS!
+%% hf: enable header and footer.
+\documentclass[
+% twocolumn,
+% hf,
+]{ceurart}
+
+%%
+%% One can fix some overfulls
+\sloppy
+
+%%
+%% Minted listings support 
+%% Need pygment <http://pygments.org/> <http://pypi.python.org/pypi/Pygments>
+\usepackage{listings}
+%% auto break lines
+\lstset{breaklines=true}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{bl0}{RGB}{247,251,255}
+\definecolor{bl1}{RGB}{222,235,247}
+\definecolor{bl2}{RGB}{198,219,239}
+\definecolor{bl3}{RGB}{158,202,225}
+\definecolor{bl5}{RGB}{66,146,198}
+\definecolor{bl6}{RGB}{33,113,181}
+\definecolor{bl7}{RGB}{8,81,156}
+\definecolor{bl8}{RGB}{8,48,107}
+
+%% Comando \todo: muestra en rojo el texto que recibe (para notas/pendientes).
+\newcommand{\todo}[1]{\textcolor{red}{#1}}
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% Rights management information.
+%% CC-BY is default license.
+\copyrightyear{2026}
+\copyrightclause{Copyright for this paper by its authors.
+  Use permitted under Creative Commons License Attribution 4.0
+  International (CC BY 4.0).}
+
+%%
+%% This command is for the conference information
+\conference{CEV'26: V Congreso Español de Videojuegos,
+  3 y 4 de septiembre de 2026, Madrid, España}
+
+%%
+%% The "title" command
+\title{Análisis automático de partidos de fútbol con herramientas de inteligencia artificial de código abierto}
+
+% \tnotemark[1]
+% \tnotetext[1]{You can use this document as the template for preparing your
+%   publication. We recommend using the latest version of the ceurart style.}
+
+\author[1]{Adrian C. Skaczylo Sawicka}[
+ email=adriansk@ucm.es,
+]
+\cormark[1]
+
+\author[1,2]{Antonio A. Sánchez-Ruiz}[%
+orcid=0000-0003-0034-1254,
+email=antsanch@ucm.es,
+]
+
+\address[1]{Facultad de Informática, Universidad Complutense de Madrid, España.}
+\address[2]{Instituto de Tecnología del Conocimiento, Universidad Complutense de Madrid, España.}
+
+\cortext[1]{Autor de correspondencia.}
+
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+% \author[1,2]{Dmitry S. Kulyabov}[%
+% orcid=0000-0002-0877-7063,
+% email=kulyabov-ds@rudn.ru,
+% url=https://yamadharma.github.io/,
+% ]
+% \cormark[1]
+% \fnmark[1]
+% \address[1]{Peoples' Friendship University of Russia (RUDN University),
+%   6 Miklukho-Maklaya St, Moscow, 117198, Russian Federation}
+% \address[2]{Joint Institute for Nuclear Research,
+%   6 Joliot-Curie, Dubna, Moscow region, 141980, Russian Federation}
+
+% \author[3]{Ilaria Tiddi}[%
+% orcid=0000-0001-7116-9338,
+% email=i.tiddi@vu.nl,
+% url=https://kmitd.github.io/ilaria/,
+% ]
+% \fnmark[1]
+% \address[3]{Vrije Universiteit Amsterdam, De Boelelaan 1105, 1081 HV Amsterdam, The Netherlands}
+
+% \author[4]{Manfred Jeusfeld}[%
+% orcid=0000-0002-9421-8566,
+% email=Manfred.Jeusfeld@acm.org,
+% url=http://conceptbase.sourceforge.net/mjf/,
+% ]
+% \fnmark[1]
+% \address[4]{University of Skövde, Högskolevägen 1, 541 28 Skövde, Sweden}
+
+% %% Footnotes
+% \cortext[1]{Corresponding author.}
+% \fntext[1]{These authors contributed equally.}
+
+
+\begin{abstract}
+El análisis automático de retransmisiones deportivas reúne varios de los retos clásicos de la visión por
+computador (escenas muy dinámicas, oclusiones constantes y cambios continuos de cámara e iluminación) y
+tradicionalmente ha exigido algoritmos especializados y considerables recursos de cómputo. En este trabajo
+mostramos que, en el dominio del fútbol, hoy es posible abordarlo empleando exclusivamente herramientas
+de código abierto y datos públicos. Presentamos un sistema que, de forma encadenada, detecta a los
+jugadores, los árbitros y el balón en cada fotograma, agrupa a los jugadores por equipo sin supervisión
+a partir de la apariencia de sus equipaciones y proyecta sus posiciones sobre un mapa cenital 2D del
+campo. Para mitigar la escasez de datos anotados recurrimos al aprendizaje activo, etiquetando únicamente
+las imágenes más informativas, y publicamos en Github como contribución adicional \href{https://github.com/skaczylo/Football-Image-Dataset}{\emph{Football-Image-Dataset} (FID)},
+un conjunto de imágenes de fútbol etiquetadas manualmente. Más allá del caso concreto, el trabajo ilustra cómo la madurez de los modelos
+fundacionales y del software libre ha puesto al alcance de cualquier desarrollador tareas que hace pocos
+años requerían infraestructuras y conocimientos especializados.
+\end{abstract}
+
+\begin{keywords}
+  Detección de objetos\sep
+  YOLO\sep
+  Aprendizaje activo\sep
+  Análisis deportivo\sep
+  Visión por computador
+\end{keywords}
+
+\maketitle
+
+%-----------------------------------------------------------------------------
+\section{Introducción}
+%-----------------------------------------------------------------------------
+
+% contexto
+El análisis automático de vídeo en competiciones deportivas se ha consolidado como un área de creciente interés dentro de la visión por computador, impulsada por sus aplicaciones directas en la analítica táctica, la generación de estadísticas y la producción audiovisual. El fútbol, por su difusión global y por el enorme volumen de retransmisiones disponibles, constituye uno de sus escenarios más representativos. Por ejemplo, durante las retransmisiones televisivas es frecuente mostrar información sobre los tiempos de posesión, la distancia recorrida o la posición de los jugadores en el terreno de juego. Este tipo de análisis, tradicionalmente dependiente de la observación manual, ahora puede automatizarse mediante técnicas de visión por computador y aprendizaje automático.
+
+% problema técnico
+El análisis automático de las imágenes, sin embargo, dista de ser trivial. Las retransmisiones son muy dinámicas, los colores de las equipaciones cambian en cada encuentro, los jugadores se solapan de forma continua, la posición y el zoom de la cámara y la iluminación varían a lo largo de la retransmisión, y el balón resulta especialmente difícil de localizar por su reducido tamaño y su velocidad. 
+
+% modelos fundacionales abiertos
+Afortunadamente, en los últimos años han surgido potentes modelos basados en redes neuronales que permiten abordar este tipo de problemas sin necesidad de disponer de grandes conjuntos de datos anotados ni de infraestructuras de cómputo especializadas. Se trata de modelos fundacionales de acceso libre, preentrenados sobre grandes corpus de imágenes, que pueden adaptarse a un dominio específico mediante técnicas de \textit{fine-tuning}. Estas herramientas, muchas de ellas de código abierto, bien documentadas y respaldadas por grandes comunidades, han democratizado el acceso a la inteligencia artificial.
+
+% sistema
+En este trabajo presentamos un sistema de análisis de partidos de fútbol que resuelve tres problemas de forma encadenada: detecta jugadores, árbitros y balón en cada fotograma; determina automáticamente a qué equipo pertenece cada jugador detectado, sin conocer de antemano los colores de las equipaciones; y calcula la posición exacta de cada jugador sobre el campo y la proyecta sobre un mapa cenital 2D. Para ello, nos apoyamos íntegramente en herramientas de código abierto y fuentes de datos públicas, como el \textit{dataset} SoccerNet o vídeos descargados de YouTube, combinando el modelo YOLO con un flujo de aprendizaje activo gestionado desde Label Studio.
+
+% contribuciones
+Las principales contribuciones de este trabajo son las siguientes:
+\begin{itemize}
+  \item Un sistema de análisis de vídeos de fútbol que cubre la detección de entidades, la clasificación por equipos y la proyección a una vista cenital 2D, construido íntegramente sobre componentes de código abierto.
+  \item Una metodología basada en aprendizaje activo que mejora la capacidad de generalización del sistema usando un conjunto reducido de datos etiquetados.
+  \item Football-Image-Dataset (FID), un conjunto de datos propio etiquetado y de acceso público, que amplía la diversidad visual de los recursos disponibles y queda a disposición de la comunidad investigadora.
+\end{itemize}
+
+% estructura del artículo
+El resto del artículo se organiza como sigue. La sección~\ref{sec:relacionado} repasa el trabajo relacionado en visión por computador y su aplicación al análisis de retransmisiones deportivas. Las secciones~\ref{sec:datasets} y~\ref{sec:activo} describen, respectivamente, los conjuntos de datos empleados y la metodología de aprendizaje activo. A continuación, las secciones~\ref{sec:deteccion}, \ref{sec:equipos} y~\ref{sec:mapa} describen las tres etapas del sistema: detección de entidades, clasificación por equipos y proyección a un mapa 2D, presentando en cada caso su evaluación experimental. Finalmente, la sección~\ref{sec:conclusiones} recoge las conclusiones, las limitaciones y las líneas de trabajo futuras.
+
+% Durante décadas, la forma en que los programadores interactuaban con los ordenadores fue
+% esencialmente explícita: el desarrollador debía anticipar y describir con detalle cada
+% instrucción que la máquina tenía que ejecutar, sin dejar margen para la ambigüedad ni para
+% el aprendizaje. La llegada de la inteligencia artificial y, en particular, del aprendizaje
+% automático ha transformado este paradigma, pues ahora basta con proporcionar
+% al sistema un conjunto de ejemplos suficientemente representativo para que él mismo sea capaz
+% de extraer los patrones y las reglas que los explican, sin necesidad de programarlos de manera
+% explícita.
+
+% Lo verdaderamente relevante de este cambio no es solo técnico, sino también su efecto
+% democratizador. Las herramientas de IA más avanzadas son en su gran mayoría de código
+% abierto, están extraordinariamente bien documentadas y cuentan con comunidades enormes que
+% facilitan su adopción, de manera que hoy en día cualquier persona con conocimientos básicos
+% de programación puede construir en su propio ordenador sistemas que hace apenas una década
+% habrían requerido equipos de investigación con acceso a infraestructuras de computación
+% de alto rendimiento.
+
+% El objetivo de este artículo es ilustrar precisamente ese fenómeno a través de un caso
+% práctico, abordando un problema que a primera vista parece de gran complejidad técnica:
+% el análisis automático de un partido de fútbol. El sistema que presentamos resuelve tres
+% tareas de forma progresiva. En primer lugar, detectar sobre cada fotograma del vídeo a los
+% jugadores, los árbitros y el balón. En segundo lugar, determinar de forma automática a qué
+% equipo pertenece cada jugador detectado, sin conocer de antemano los colores de las
+% equipaciones. Y en tercer lugar, calcular la posición exacta que ocupa cada jugador sobre
+% el terreno de juego, transformando las coordenadas de la cámara en una vista cenital 2D
+% del campo. Como se verá a lo largo del artículo, la IA moderna convierte estas tres tareas
+% en algo sorprendentemente accesible.
+
+%-----------------------------------------------------------------------------
+\section{Trabajo relacionado}
+\label{sec:relacionado}
+%-----------------------------------------------------------------------------
+
+El análisis de vídeo deportivo ha sido ampliamente estudiado en la literatura. Revisiones
+como la de Thomas et al.~\cite{thomas2017computer} sistematizan sus principales tareas —detección y
+seguimiento de jugadores, comprensión de eventos o calibración de cámara— junto con las
+técnicas de visión por computador empleadas para resolverlas. En el caso del fútbol, gran
+parte de la investigación reciente se ha articulado en torno a
+SoccerNet~\cite{cioppa2022soccernet}, un ecosistema de datos anotados y \textit{benchmarks}
+públicos que organiza competiciones sobre tareas como la detección de acciones, el seguimiento
+de jugadores o la calibración de cámara, y que se ha convertido en la referencia de facto para
+comparar métodos en este dominio.
+
+Respecto a la localización de entidades, conviven en la literatura los detectores de dos etapas, que primero 
+proponen regiones candidatas y luego las clasifican, como Faster R-CNN~\cite{ren2017faster}, 
+y los de una sola etapa, que formulan la detección como un único problema de regresión, 
+como la familia YOLO~\cite{redmon2016yolo}.
+
+Respecto al uso de homografía para relacionar el plano de la cámara con el terreno de juego, los enfoques clásicos estiman esta transformación localizando elementos geométricos del campo: Homayounfar et al.~\cite{homayounfar2017sports} la plantean como un problema de inferencia estructurada, mientras que otros trabajos recurren a datos sintéticos~\cite{chen2019sports} o a esquemas de registro robustos y eficientes~\cite{nie2021robust}. En esta línea se sitúa el trabajo de Falaleev y Chen~\cite{FalaleevC24}, ganador del \textit{SoccerNet Camera Calibration Challenge 2023}, cuyo esquema de puntos clave adoptamos en este trabajo.
+
+
+
+%-----------------------------------------------------------------------------
+\section{Conjuntos de datos}
+\label{sec:datasets}
+%-----------------------------------------------------------------------------
+
+La calidad y la diversidad de los datos de entrenamiento son determinantes para el rendimiento de cualquier sistema de aprendizaje automático. En este trabajo combinamos dos fuentes complementarias: SoccerNet, un ecosistema de datos públicos anotados que utilizamos como punto de partida, y una recopilación propia de imágenes extraídas de retransmisiones de acceso libre, con la que ampliamos la diversidad visual del sistema y construimos, mediante aprendizaje activo (Sección~\ref{sec:activo}), un nuevo conjunto de datos etiquetado.
+
+%-----------------------------------------------------------------------------
+\subsection{SoccerNet}
+%-----------------------------------------------------------------------------
+
+SoccerNet~\cite{cioppa2022soccernet} no es un único conjunto de datos, sino un ecosistema de
+\textit{datasets} y \textit{benchmarks} públicos construidos sobre vídeos de partidos
+profesionales, cada uno orientado a una tarea distinta. En este trabajo empleamos dos de sus
+subconjuntos, con anotaciones de naturaleza muy diferente:
+
+\begin{itemize}
+  \item \textbf{SoccerNet-Tracking}, base de la detección de entidades
+  (Sección~\ref{sec:deteccion}). Está compuesto por fragmentos de vídeo grabados a
+  25~fotogramas por segundo con resolución $1920\times1080$, en los que cada fotograma está
+  anotado con cajas delimitadoras (\textit{bounding boxes}) para jugadores, árbitros y balón.
+  Su propósito original es el seguimiento de entidades a lo largo del tiempo
+  (\textit{tracking}), por lo que las anotaciones corresponden a secuencias de fotogramas
+  consecutivos y no a imágenes independientes (figura \ref{fig:muestra_soccernet}).
+
+  \item \textbf{SoccerNet calibration} (\textit{calibration-2023}), base de la localización
+  de los puntos clave del campo con los que se calcula la homografía del mapa táctico
+  (Sección~\ref{sec:mapa}). En este caso las imágenes no se anotan con cajas, sino con los
+  \textbf{segmentos de línea} que describen de forma continua las marcas del terreno de juego.
+\end{itemize}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{imagenes/muestra_soccernet.png}
+  \caption{Seis primeros fotogramas de uno de los vídeos de SoccerNet con sus anotaciones.
+  Como se observa, son prácticamente idénticos entre sí, lo que refleja la fuerte redundancia
+  temporal del conjunto de datos.}
+  \label{fig:muestra_soccernet}
+\end{figure}
+
+%-----------------------------------------------------------------------------
+\subsection{Recopilación propia de datos}
+%-----------------------------------------------------------------------------
+
+Para exponer al modelo a condiciones más variadas que las presentes en SoccerNet, recopilamos
+un conjunto de datos propio. Mediante una serie de programas en Python descargamos de forma
+automatizada partidos completos y recopilaciones de YouTube y extraemos fotogramas de manera
+aleatoria, evitando así la redundancia temporal de los fotogramas consecutivos. De este modo
+reunimos un \textbf{repositorio sin etiquetar} de más de 40~GB, con cerca de 60.000 imágenes
+procedentes de la liga española, la Premier League, la Bundesliga, la MLS, la J-League, la
+Saudi Pro League, competiciones internacionales de selecciones y fútbol femenino. Esta
+diversidad cubre una amplia variedad de condiciones de iluminación, tipos y posiciones de
+cámara, resoluciones y colores de equipación.
+
+De este repositorio etiquetamos manualmente una \textbf{partición de test propia} de
+100~imágenes, que reservamos para evaluar la capacidad de generalización del sistema a dominios
+no observados (Sección~\ref{sec:deteccion}). El resto de las imágenes permanece sin etiquetar y
+constituye el pozo a partir del cual el aprendizaje activo (Sección~\ref{sec:activo}) selecciona
+las muestras más informativas para anotar.
+
+Las imágenes que hemos etiquetado manualmente —tanto la partición de test como las
+seleccionadas mediante aprendizaje activo (Sección~\ref{sec:activo})— conforman
+\href{https://github.com/skaczylo/Football-Image-Dataset}{\emph{Football-Image-Dataset} (FID)}
+, un conjunto de datos propio con anotaciones que
+publicamos para la comunidad investigadora como
+una de las contribuciones de este trabajo.
+
+
+%-----------------------------------------------------------------------------
+\section{Aprendizaje activo}
+\label{sec:activo}
+%-----------------------------------------------------------------------------
+
+Disponer de un gran volumen de imágenes sin etiquetar, como el repositorio descrito en la sección anterior, no es suficiente para entrenar un modelo de aprendizaje supervisado. Estos modelos necesitan que cada ejemplo esté anotado, y obtener esas anotaciones suele ser el principal cuello de botella. Anotar manualmente decenas de miles de imágenes es inviable, y hacerlo de forma aleatoria es además ineficiente, pues se invierte un esfuerzo considerable en ejemplos redundantes o fáciles que apenas aportan información nueva al modelo. Otras técnicas habituales, como el aumento de datos (\textit{data augmentation}) mediante transformaciones de las imágenes ya etiquetadas, amplían artificialmente el conjunto de entrenamiento pero no introducen escenarios realmente nuevos.
+
+El aprendizaje activo (\textit{active learning}) \cite{settles2009active} aborda este problema desde otro ángulo. Se trata de un paradigma en el que el modelo deja de ser un receptor pasivo de datos y participa en la selección de los ejemplos que merece la pena etiquetar. En lugar de anotar muestras al azar, se identifican la imágenes más \emph{informativas} para el modelo (en las que muestra mayor incertidumbre) y se pide a un anotador humano que las etiquete. Precisamente por ser las más difíciles para el modelo, son también las que más contribuyen a mejorar su rendimiento.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.55\linewidth]{imagenes/diagrama_active_learning.png}
+  \caption{Ciclo de aprendizaje activo: las muestras más inciertas del conjunto sin etiquetar se anotan manualmente y se incorporan al entrenamiento, cerrando un ciclo iterable.}
+  \label{fig:active_learning}
+\end{figure}
+
+El proceso se organiza como un ciclo iterativo (figura~\ref{fig:active_learning}). Se parte de un modelo entrenado con un conjunto inicial reducido de datos etiquetados y se aplica sobre un gran conjunto de datos sin etiquetar. Para cada muestra se estima la incertidumbre de la predicción y se seleccionan automáticamente aquellas con mayor incertidumbre. Estas muestras se presentan a un anotador humano, que corrige las predicciones del modelo en lugar de etiquetar desde cero, lo que reduce notablemente el esfuerzo. Las muestras ya corregidas se incorporan al conjunto de entrenamiento y el modelo se reentrena, cerrando un ciclo que puede repetirse tantas veces como sea necesario y que concentra el trabajo humano allí donde produce mayor impacto.
+
+%-----------------------------------------------------------------------------
+\section{Detección de entidades}
+\label{sec:deteccion}
+%-----------------------------------------------------------------------------
+
+La detección de jugadores, árbitros y balón es la primera etapa del sistema y la base sobre la que operan la clasificación por equipos (sección~\ref{sec:equipos}) y la proyección al mapa táctico (sección~\ref{sec:mapa}). El objetivo es localizar cada entidad en el fotograma mediante una caja delimitadora (\textit{bounding box}) y asignarle su clase. Como ya hemos comentado, no se trata de una tarea sencilla porque los jugadores se solapan con frecuencia, las condiciones de cámara e iluminación varían entre retransmisiones, y el balón resulta difícil de localizar por su reducido tamaño y su velocidad.
+
+%-----------------------------------------------------------------------------
+\subsection{Configuración experimental}
+%-----------------------------------------------------------------------------
+
+Como detector empleamos YOLO (\textit{You Only Look Once}) \cite{redmon2016yolo}, una arquitectura de una 
+sola etapa que formula la detección como un único problema de regresión y predice de forma simultánea las 
+cajas y sus clases en una sola pasada, lo que la hace adecuada para el análisis en tiempo real. 
+En concreto utilizamos la implementación YOLOv8m de Ultralytics, que ajustamos 
+(\textit{fine-tuning}) a partir de los pesos preentrenados sobre COCO \cite{cocodataset}. 
+Partir de un modelo que ya reconoce objetos cotidianos permite adaptar el detector al dominio del fútbol 
+con un conjunto de datos reducido. El entrenamiento se realiza sobre una GPU NVIDIA A100 con un tamaño de 
+imagen de 640~píxeles, lotes (\textit{batch}) de 20 imágenes y parada temprana con una paciencia de 100 
+épocas. En la iteración~0 (presupuesto de 200~épocas) la parada se activó en la época~191, siendo la~91 la 
+de mejor validación. En la iteración~1 (presupuesto de 300~épocas) la parada se activó en la época~256, 
+con el mejor resultado en la~156 (mAP@50\,=\,0.801).
+
+El detector se evalúa con las métricas estándar de detección: precisión, exhaustividad (\textit{recall}) y 
+precisión media (mAP) a distintos umbrales de solapamiento (mAP@50 y mAP@50--95). Para caracterizar la capacidad de generalización empleamos dos conjuntos de test complementarios. El primero es la partición de test de SoccerNet (300 imágenes; sección~\ref{sec:datasets}), con condiciones visuales similares a las del entrenamiento, que actúa como control sobre el dominio observado. El segundo es la partición de test propia (100~imágenes etiquetadas manualmente; sección~\ref{sec:datasets}), con imágenes de otras ligas nunca vistas durante el entrenamiento. Este segundo conjunto es especialmente importante porque mide la capacidad real de generalización del modelo.
+
+Como los fotogramas consecutivos de un mismo segundo son prácticamente idénticos entre sí
+—incluirlos todos no aporta diversidad y dispara el tiempo de entrenamiento—, de
+SoccerNet-Tracking muestreamos un único fotograma por segundo. El modelo inicial (iteración 0)
+se entrena únicamente con estas imágenes (2.580~imágenes de entrenamiento) y, a
+partir de ahí, se amplía mediante el ciclo de aprendizaje activo descrito en la sección~\ref{sec:activo}. 
+De este modo, seleccionamos del repositorio sin etiquetar aquellos fotogramas en los que el modelo
+muestra mayor incertidumbre, priorizando tres situaciones concretas: confianza media de las predicciones 
+inferior al 50\,\%, ausencia total de detección del balón y ausencia del árbitro. Las imágenes 
+seleccionadas se corrigen en Label Studio \cite{label_studio} y se incorporan al conjunto de entrenamiento. Realizamos una iteración
+de este proceso, que añade 513~imágenes, hasta alcanzar las 3.093~imágenes de entrenamiento de la
+iteración~1.
+
+%-----------------------------------------------------------------------------
+\subsection{Resultados}
+%-----------------------------------------------------------------------------
+
+\begin{table}[t]
+  \centering
+  \caption{Rendimiento del detector YOLOv8m antes (It.~0) y después (It.~1) del ciclo de aprendizaje activo, sobre el test de SoccerNet (dominio observado) y el test propio (otras ligas).}
+  \label{tab:deteccion}
+  \begin{tabular}{llcc}
+    \toprule
+    & & It.~0 & It.~1 \\
+    \midrule
+    \multicolumn{2}{l}{Imágenes de entrenamiento} & 2.580 & 3.093 \\
+    \midrule
+    \multirow{4}{*}{Test SoccerNet}
+      & mAP@50--95 & 0.311 & 0.397 \\
+      & mAP@50     & 0.548 & 0.696 \\
+      & Precisión  & 0.642 & 0.763 \\
+      & Recall     & 0.480 & 0.649 \\
+    \midrule
+    \multirow{4}{*}{Test propio}
+      & mAP@50--95 & 0.249 & 0.546 \\
+      & mAP@50     & 0.490 & 0.841 \\
+      & Precisión  & 0.485 & 0.848 \\
+      & Recall     & 0.490 & 0.789 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:deteccion} resume el rendimiento del detector antes y después del ciclo de aprendizaje activo sobre ambos conjuntos de test, y el contraste entre los dos bloques es uno de los principales resultados de este trabajo. Sobre el test de SoccerNet la mejora es moderada (el mAP@50 pasa de 0.548 a 0.696): el conjunto inicial ya cubría razonablemente bien ese dominio. Sobre el test propio, en cambio, el salto es drástico: el mAP@50 sube de 0.490 a 0.841 y el mAP@50--95 se duplica (de 0.249 a 0.546). Esta asimetría muestra que el aprendizaje activo no mejora el ajuste al dominio ya observado, sino la capacidad de generalización a dominios nuevos, y lo consigue con poco más de 500 imágenes seleccionadas por incertidumbre.
+
+\begin{table}[t]
+  \centering
+  \caption{AP@50 por clase antes (It.~0) y después (It.~1) del ciclo de aprendizaje activo, sobre ambos conjuntos de test.}
+  \label{tab:deteccion_clases}
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{Test SoccerNet} & \multicolumn{2}{c}{Test propio} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Clase & It.~0 & It.~1 & It.~0 & It.~1 \\
+    \midrule
+    Jugador & 0.909 & 0.945 & 0.881 & 0.975 \\
+    Árbitro & 0.391 & 0.879 & 0.293 & 0.803 \\
+    Balón   & 0.342 & 0.263 & 0.297 & 0.744 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El desglose por clases (Tabla~\ref{tab:deteccion_clases}) confirma que las ganancias no son uniformes, sino que se concentran allí donde el detector inicial fallaba. El jugador, la clase más frecuente y visualmente más estable, parte de un AP@50 ya elevado (0.909 en SoccerNet y 0.881 en el test propio); aun así mejora de forma apreciable, hasta rozar el techo de la métrica en el test propio (0.975). Las mayores ganancias corresponden, no obstante, al árbitro y al balón, las clases priorizadas durante la selección activa: en el test propio el árbitro pasa de 0.293 a 0.803 y el balón de 0.297 a 0.744. La única excepción a esta mejora general es el balón en SoccerNet, donde retrocede ligeramente (de 0.342 a 0.263).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.55\linewidth]{imagenes/instancias_x_clase.png}
+  \caption{Número de instancias por clase en el conjunto de entrenamiento: el balón está fuertemente infrarrepresentado frente a jugadores y árbitros.}
+  \label{fig:desbalance}
+\end{figure}
+
+Aun así, el balón sigue siendo el punto débil del sistema. La Figura~\ref{fig:desbalance} evidencia su fuerte infrarrepresentación en el conjunto de entrenamiento que, unida a su reducido tamaño y a su frecuente oclusión, penaliza su detección. Su retroceso en SoccerNet se explica además por el origen de las imágenes incorporadas mediante aprendizaje activo: proceden de YouTube y sesgan el modelo hacia ese dominio, a costa de una leve pérdida en el dominio más uniforme de SoccerNet.
+
+La Figura \ref{fig:detecciones_ejemplo} ilustra cualitativamente este comportamiento sobre dos fotogramas de partidos no vistos en el entrenamiento. En la imagen de la izquierda las detecciones son prácticamente perfectas: todos los jugadores quedan localizados y correctamente clasificados. La imagen de la derecha, más compleja a nivel de colores de equipación, evidencia en cambio las limitaciones del detector: algunos jugadores se clasifican erróneamente como árbitros e incluso un jugador parcialmente tapado por otro queda sin detectar.
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{imagenes/frame_00387.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{imagenes/video_3_frame_02619.png}
+  \end{minipage}
+  \caption{Detecciones sobre fotogramas de partidos no vistos en el entrenamiento:
+  Real Madrid\,--\,FC~Barcelona (izquierda) y Chelsea\,--\,AC~Milan (derecha). El modelo
+  localiza a los jugadores en condiciones visuales diversas, incluso con solapamiento parcial,
+  aunque en la imagen derecha omite a algún jugador y confunde a uno con un árbitro.}
+  \label{fig:detecciones_ejemplo}
+\end{figure}
+
+
+
+%-----------------------------------------------------------------------------
+\section{Clasificación por equipos}
+\label{sec:equipos}
+%-----------------------------------------------------------------------------
+
+La etapa de detección descrita en la sección anterior asigna a cada jugador la clase
+\textit{jugador} sin distinguir a qué equipo pertenece. Sin embargo, conocer el equipo de
+cada jugador es imprescindible para cualquier análisis táctico. Un enfoque supervisado —que
+entrenase un clasificador con etiquetas de equipo— sería inviable a escala, pues los colores
+de las equipaciones cambian en cada partido y no existe ningún conjunto de datos etiquetado
+con esa información. El enfoque adoptado es por tanto completamente no supervisado: se extraen
+representaciones visuales de los recortes de jugadores mediante un \textit{encoder}
+preentrenado y se agrupan automáticamente en dos clústeres, sin
+requerir anotación ni conocimiento previo sobre las equipaciones.
+
+%-----------------------------------------------------------------------------
+\subsection{Método}
+%-----------------------------------------------------------------------------
+
+El proceso se ejecuta una única vez al inicio de cada vídeo y produce dos centroides en un
+espacio de baja dimensión que actuarán como representantes de cada equipo; a partir de ese
+momento, clasificar a cualquier jugador detectado en un nuevo fotograma se reduce a una
+consulta de vecino más cercano.
+
+\textbf{Muestreo y extracción de recortes.} Se selecciona uno de cada 50~fotogramas, de
+modo que las muestras queden distribuidas uniformemente a lo largo del vídeo, y sobre ellas
+se aplica el detector YOLOv8m descrito en la sección~\ref{sec:deteccion}. De las detecciones obtenidas se extraen los recortes de caja
+(\textit{crops}) correspondientes a la clase \textit{jugador}. La distribución temporal
+uniforme es fundamental para garantizar diversidad en los recortes y evitar que contingencias
+de encuadre —como que un equipo ocupe mayoritariamente un fotograma concreto— sesguen el
+proceso de agrupación.
+
+\textbf{Extracción de representaciones visuales.} Comparar los píxeles de los recortes
+directamente sería frágil frente a cambios de iluminación, variaciones de perspectiva u
+oclusiones parciales. Para obtener representaciones estables empleamos DINOv2
+\cite{oquab2023dinov2}, un modelo de \textit{Vision Transformer} (ViT) entrenado por Meta
+mediante aprendizaje auto-supervisado a gran escala sobre cientos de millones de imágenes.
+DINOv2 actúa como un \textit{encoder} universal: dado un recorte, produce un vector de
+características de alta dimensionalidad que codifica su apariencia de forma abstracta,
+capturando el color y los patrones de la equipación sin ningún ajuste fino específico para
+esta tarea.
+
+\textbf{Reducción de dimensionalidad y agrupación.} Trabajar directamente con los
+\textit{embeddings} de alta dimensión penaliza los algoritmos de agrupación: en espacios de
+muchas dimensiones las distancias euclídeas tienden a homogeneizarse, perdiendo capacidad
+discriminativa (\textit{maldición de la dimensionalidad}). Para mitigarlo, se reduce la
+dimensionalidad de todos los vectores a $\mathbb{R}^3$ mediante UMAP \cite{mcinnes2018umap},
+un algoritmo de reducción no lineal que preserva la estructura de vecindad local: jugadores
+con equipaciones similares quedan próximos en el espacio reducido, mientras que los de
+distinto equipo quedan separados. Sobre ese espacio, K-Means con $K=2$ identifica los dos
+clústeres que corresponden a los equipos y calcula los centroides que se usarán durante el
+procesamiento del vídeo completo.
+
+%-----------------------------------------------------------------------------
+\subsection{Resultados}
+%-----------------------------------------------------------------------------
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{imagenes/team_segmentation/clip_frame_00206_teams.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{imagenes/team_segmentation/clip_frame_00499_teams.png}
+  \end{minipage}
+  \caption{Clasificación por equipos sobre dos fotogramas del mismo vídeo. Las cajas rojas y
+  azules corresponden a los dos equipos identificados por K-Means sobre el espacio UMAP,
+  mientras que las cajas verdes señalan a los árbitros, que el detector reconoce como una
+  clase propia (sección~\ref{sec:deteccion}) y quedan, por tanto, al margen de la agrupación
+  por equipos.}
+  \label{fig:team_segmentation}
+\end{figure}
+
+Los resultados cualitativos muestran que la cadena DINOv2\,+\,UMAP\,+\,K-Means
+separa correctamente a los dos equipos en la mayoría de los fotogramas evaluados
+(Figura~\ref{fig:team_segmentation}), sin haber utilizado ninguna imagen etiquetada por
+equipo. La capacidad de DINOv2 para codificar la apariencia de las equipaciones de forma
+abstracta y discriminativa resulta clave: dos recortes del mismo equipo producen vectores
+próximos en el espacio UMAP aunque procedan de momentos distintos del partido o de
+condiciones de iluminación diferentes. El caso problemático más frecuente es el portero:
+al vestir una equipación específicamente distinta de la del resto de su equipo —una norma
+habitual en el reglamento para diferenciarlo del resto de jugadores—, su \textit{embedding}
+no se agrupa con ninguno de los dos centroides, lo que provoca una asignación errónea o
+ambigua. Este comportamiento es visible en el fotograma derecho  de la
+Figura~\ref{fig:team_segmentation}, donde el portero aparece resaltado en azul en lugar
+de rojo.
+
+
+%-----------------------------------------------------------------------------
+\section{Mapa táctico: proyección 2D}
+\label{sec:mapa}
+%-----------------------------------------------------------------------------
+
+La posición de un jugador dentro del fotograma está expresada en coordenadas de píxel, que
+no se corresponden directamente con posiciones físicas sobre el terreno de juego: la
+perspectiva de la cámara deforma las distancias, reduce el tamaño aparente de los jugadores
+alejados y hace converger las líneas paralelas del campo hacia el horizonte. Para obtener la
+posición táctica real de cada jugador empleamos una \textbf{homografía}
+\cite{hartley2004multiple}, una transformación proyectiva que relaciona el plano de la imagen
+con el plano del terreno de juego mediante una matriz $3\times3$. Su cálculo requiere
+identificar en la imagen puntos cuyas coordenadas métricas reales sobre el campo sean
+conocidas, lo que exige localizar automáticamente en cada fotograma un conjunto de puntos
+de referencia del campo.
+
+%-----------------------------------------------------------------------------
+\subsection{Sistema de 57 puntos clave del campo}
+%-----------------------------------------------------------------------------
+
+El sistema de referencia empleado está inspirado en el trabajo de Falaleev y
+Chen \cite{FalaleevC24}, que propone un método multi-etapa para la calibración
+de cámara en fútbol que aumenta significativamente el número de pares de puntos utilizables
+explotando la geometría estructural del campo. Siguiendo su planteamiento, el sistema se
+compone de \textbf{57 puntos clave} que cubren los elementos geométricos relevantes del
+terreno de juego: esquinas de las áreas grande y pequeña, puntos de penalti, extremos del
+círculo central, intersecciones de las bandas con las líneas de área, vértices de los arcos
+de córner y puntos tangenciales de las curvas del área, entre otros
+(Figura~\ref{fig:pitch_pattern}). La obtención de estos puntos plantea un reto fundamental: SoccerNet~\cite{cioppa2022soccernet}
+no anota puntos clave, sino \textbf{segmentos de línea} que describen las marcas del
+terreno de juego de forma continua. No existe, por tanto, ninguna etiqueta directa de
+intersección o tangencia; los 57 puntos de referencia deben \emph{derivarse}
+geométricamente a partir de esos segmentos mediante cuatro procedimientos complementarios:
+
+\begin{enumerate}
+  \item \textbf{Intersecciones geométricas estructurales.} Se calculan los puntos donde dos
+  segmentos anotados se cruzan físicamente. Para mayor robustez frente al ruido de
+  detección, cada segmento se ajusta previamente con una regresión polinómica
+  (\textit{polyfit}) y el cruce se computa analíticamente sobre las rectas resultantes.
+
+  \item \textbf{Puntos tangenciales en curvas.} Los elementos circulares —círculo central y
+  arcos de área— no producen intersecciones naturales. Para ellos se ajusta una elipse por
+  mínimos cuadrados a los puntos detectados y se calculan los puntos donde una recta
+  teórica es tangente a la curva proyectada.
+
+  \item \textbf{Puntos inferidos por proyección.} Cuando ciertas referencias no son visibles
+  por el encuadre o por oclusiones, su posición se infiere mediante geometría proyectiva a
+  partir de los puntos ya calculados.
+
+  \item \textbf{Validación con medidas FIFA.} Todo el sistema se contrasta con las
+  dimensiones oficiales del campo (105\,m~$\times$~68\,m, radio del círculo central
+  9{,}15\,m) para
+  garantizar la coherencia métrica de las 57 coordenadas de referencia.
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.55\linewidth]{imagenes/pitch_keypoints/pitch_pattern.png}
+  \caption{Sistema de 57 puntos clave del campo (imagen extraída
+  de~\cite{FalaleevC24}). Los colores distinguen el tipo de punto: intersecciones
+  de líneas (rojo), tangencias en los arcos de área (negro), puntos del círculo central y sus
+  arcos (rosa) y extremos de elementos curvos (azul); las líneas magenta discontinuas marcan
+  los puntos inferidos por proyección.}
+  \label{fig:pitch_pattern}
+\end{figure}
+
+Para localizar automáticamente estos 57 puntos en cada fotograma empleamos YOLO-Pose
+\cite{maji2022yolo}, una variante de YOLO que predice conjuntamente una caja delimitadora
+y, dentro de ella, el conjunto de puntos clave con su confianza asociada. Como en nuestro
+caso los puntos clave pueden aparecer en cualquier lugar del fotograma, definimos esa caja
+como la imagen completa; por ello la detección de la caja es trivial y nos centramos
+únicamente en los resultados de los puntos clave (\textit{pose}). Al igual
+que el detector de entidades de la sección~\ref{sec:deteccion}, el modelo se ajusta por
+\textit{fine-tuning} a partir de pesos preentrenados, adaptando su cabeza de pose al
+dominio específico del campo de fútbol.
+
+%-----------------------------------------------------------------------------
+\subsection{Proyección homográfica}
+%-----------------------------------------------------------------------------
+
+Con los puntos clave detectados, sólo se retienen aquellos con confianza superior a 0{,}6
+para el cálculo de la homografía, descartando predicciones inciertas que podrían introducir
+error geométrico. La homografía requiere al menos cuatro correspondencias entre la imagen y el
+campo, por lo que conviene disponer de un número holgado de puntos fiables para que su cálculo
+sea estable. La transformación se calcula mediante OpenCV \cite{opencv_library}, que
+encapsula toda la geometría proyectiva subyacente en una llamada a función: se le
+proporcionan las correspondencias entre los puntos detectados en la imagen y sus coordenadas
+métricas conocidas sobre el campo, y devuelve la matriz $3\times3$ lista para usar.
+
+La proyección de cada jugador al mapa 2D emplea la coordenada del \textit{punto de base}
+de su caja delimitadora —el punto central del borde inferior, que corresponde
+aproximadamente a la posición de los pies sobre el suelo— en lugar del centro de la caja.
+Este detalle es relevante porque la perspectiva afecta de forma distinta a las diferentes
+partes del cuerpo: el centro geométrico de la caja se desplaza según la altura del jugador
+en la imagen, mientras que los pies permanecen fijos en el plano del campo.
+
+%-----------------------------------------------------------------------------
+\subsection{Configuración experimental}
+%-----------------------------------------------------------------------------
+
+El modelo se entrena mediante \textit{fine-tuning} sobre YOLO-Pose con imágenes de
+640~píxeles y lotes de 75~imágenes. El presupuesto máximo es de 300~épocas con parada
+temprana de paciencia~35; el entrenamiento finalizó en la época~193. Los datos proceden
+del subconjunto SoccerNet calibration (\textit{calibration-2023}) presentado en la
+Sección~\ref{sec:datasets}: 16.463~imágenes de entrenamiento, 3.212~de validación y
+3.141~de test.
+
+%-----------------------------------------------------------------------------
+\subsection{Resultados}
+%-----------------------------------------------------------------------------
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{imagenes/pitch_keypoints/homography_pair_01.png}
+  \caption{Proyección homográfica sobre un fotograma real: a la izquierda, los jugadores
+  detectados; a la derecha, la vista cenital 2D resultante. Cada punto rojo es la posición del
+  pie de un jugador sobre el campo real (105\,m~$\times$~68\,m).}
+  \label{fig:homografia_2d}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Resultados de YOLO-Pose sobre el test (3.141~imágenes) para la localización de los
+  57 puntos clave del campo (\textit{pose}).}
+  \label{tab:pitch_resultados}
+  \begin{tabular}{lcccc}
+    \toprule
+    & Precisión & Recall & mAP@50 & mAP@50--95 \\
+    \midrule
+    Puntos clave (\textit{pose})     & 0.77 & 0.786 & 0.833 & 0.708 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:pitch_resultados} resume los resultados sobre el conjunto de test. Como la
+caja delimitadora abarca el fotograma completo, su detección es trivial y el factor limitante
+es la localización precisa de los 57 puntos clave, que alcanza un mAP@50 de 0.833 y un
+mAP@50--95 de 0.708, con precisión y exhaustividad equilibradas en 0.77 y 0.786 respectivamente. Con estas
+referencias, la homografía produce vistas cenitales
+geométricamente coherentes en la gran mayoría de los fotogramas
+(Figura~\ref{fig:homografia_2d}). Los fallos más frecuentes se dan en planos cerrados donde
+pocos puntos del campo son visibles, lo que hace que la transformación esté mal condicionada
+y los errores de proyección se amplifiquen.
+
+Conviene precisar que las métricas de la Tabla~\ref{tab:pitch_resultados} miden la \emph{detección de los puntos clave} y no el error de la proyección final sobre el mapa 2D. Cuantificar este último exigiría conocer la posición métrica real de cada jugador sobre el campo y queda como línea de trabajo futura. 
+
+
+%-----------------------------------------------------------------------------
+\section{Conclusiones}
+\label{sec:conclusiones}
+%-----------------------------------------------------------------------------
+
+En este trabajo hemos presentado un sistema de análisis de partidos de fútbol que
+resuelve de forma encadenada tres tareas: la detección de jugadores, árbitros y balón; la
+clasificación automática de los jugadores por equipos; y la proyección de sus posiciones
+sobre un mapa cenital 2D del terreno de juego. El sistema se ha construido íntegramente sobre
+componentes de código abierto (YOLO, DINOv2, UMAP, K-Means, YOLO-Pose y OpenCV) y fuentes de
+datos públicas (SoccerNet y vídeos de YouTube), sin recurrir a infraestructuras costosas ni a
+desarrollos a medida. Los resultados muestran detecciones funcionales, clasificaciones de equipo 
+cualitativamente correctas y proyecciones cenitales geométricamente coherentes. Esto refuerza
+una de las ideas iniciales que motivaban el artículo: la inteligencia artificial moderna se ha democratizado.
+
+Como contribución adicional, publicamos FID, un conjunto de
+datos propio con imágenes etiquetadas manualmente, y mostramos que una metodología de aprendizaje activo
+mejora notablemente la capacidad de generalización del detector empleando poco más de 500
+imágenes seleccionadas por incertidumbre. 
+
+El sistema presenta, no obstante, limitaciones claras. El balón es el
+punto más débil de la detección, penalizado por su pequeño tamaño, su oclusión frecuente y su
+infrarrepresentación en los datos. La clasificación por equipos falla con los porteros, cuya
+equipación diferenciada los aleja de ambos centroides. Y la proyección al mapa 2D se degrada
+en planos cerrados, con pocos puntos de referencia visibles, y solo se ha evaluado de forma
+cualitativa. Además, las herramientas empleadas son de propósito general y, por tanto,
+subóptimas frente a soluciones especializadas como la de Falaleev y
+Chen~\cite{FalaleevC24}, ganadora
+del \textit{SoccerNet Camera Calibration Challenge 2023}.
+
+Respecto a las líneas de trabajo futuras,
+resultaría valioso integrar las tres etapas en un único \textit{pipeline} de procesamiento con consistencia temporal y derivar de ellas estadísticas de más alto nivel (posesión, distancias recorridas o mapas de calor), así como sustituir los
+componentes de propósito general por modelos especializados allí donde la ganancia de
+precisión compense el coste adicional.
+
+Por último, a modo de ilustración facilitamos tres vídeos
+(\href{https://drive.google.com/file/d/18S5Y209_-wiXjf0MpoEuyMB6IgIdny34/view}{vídeo~1},
+\href{https://drive.google.com/file/d/1tyDXGHG1gmHHAmvhyIT_RGz4GP77fMz7/view}{vídeo~2},
+\href{https://drive.google.com/file/d/1ZZeWGX-cLyoUZONLUSiVBzLzXoXUXpvE/view}{vídeo~3})
+en los que exponemos el sistema completo a retransmisiones reales y puede observarse cómo se comporta.
+
+
+
+
+\begin{acknowledgments}
+Este trabajo ha sido financiado parcialmente por el Ministerio de Ciencia, Innovación y Universidades (PID2021-123368OB-I00) y la Universidad Complutense de Madrid (Grupo 921330).
+\end{acknowledgments}
+
+%% The declaration on generative AI comes in effect
+%% in Janary 2025. See also
+%% https://ceur-ws.org/GenAI/Policy.html
+\section*{Declaration on Generative AI}
+%   {\em Either:}\newline
+%   The author(s) have not employed any Generative AI tools.
+%   \newline
+  
+%  \noindent{\em Or (by using the activity taxonomy in ceur-ws.org/genai-tax.html):\newline}
+%  During the preparation of this work, the author(s) used X-GPT-4 and Gramby in order to: Grammar and spelling check. Further, the author(s) used X-AI-IMG for figures 3 and 4 in order to: Generate images. After using these tool(s)/service(s), the author(s) reviewed and edited the content as needed and take(s) full responsibility for the publication’s content. 
+Durante la preparación de este trabajo, los autores utilizaron herramientas de IA generativa para: parafrasear y reformular, mejorar el estilo de escritura, y revisar la gramática y ortografía. Tras utilizar estas herramientas, los autores revisaron y editaron el contenido según fue necesario y asumen plena responsabilidad por el contenido de la publicación.
+
+
+%%
+%% Define the bibliography file to be used
+\bibliography{bibliography}
+
+%%
+%% If your work has an appendix, this is the place to put it.
+%\appendix
+
+
+\end{document}
+
+%%
+%% End of file

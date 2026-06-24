@@ -1,0 +1,33 @@
+# Directorios de trabajo (no forman parte del artículo)
+notebooks/
+.claude/
+codigo/
+TFG/
+
+# Artefactos de compilación de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.abs
+*.xmpdata
+*.xmpi
+*.nav
+*.snm
+*.vrb
+
+# Archivos temporales
+*.bak
+*.tmp
+*~
+.DS_Store

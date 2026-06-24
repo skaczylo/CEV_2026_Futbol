@@ -1,0 +1,40 @@
+\begin{figure}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{cl cccc}
+    & & \small ball & \small player & \small ref. & \small bg \\
+    \cline{3-6}
+    \multirow{4}{*}{\rotatebox{90}{\small\textit{Predicción}}}
+    & \small ball
+      & \cellcolor{bl3}.29
+      & \cellcolor{bl0}
+      & \cellcolor{bl0}
+      & \cellcolor{bl3}.29 \\
+    & \small player
+      & \cellcolor{bl0}
+      & \cellcolor{bl8}\color{white}.96
+      & \cellcolor{bl1}.14
+      & \cellcolor{bl5}\color{white}.55 \\
+    & \small ref.
+      & \cellcolor{bl0}
+      & \cellcolor{bl0}
+      & \cellcolor{bl7}\color{white}.80
+      & \cellcolor{bl1}.16 \\
+    & \small bg
+      & \cellcolor{bl7}\color{white}.71
+      & \cellcolor{bl0}.04
+      & \cellcolor{bl0}.06
+      & \cellcolor{bl0} \\
+    \cline{3-6}
+    & & \multicolumn{4}{c}{\small\textit{Real}} \\
+  \end{tabular}
+  \caption{Entrenamiento~1: matriz de confusión normalizada sobre el test SoccerNet. El avance
+  más destacado es el del árbitro, que pasa de 0.24 a 0.80, consolidando la mayor ganancia del
+  aprendizaje activo en este conjunto. El jugador se mantiene excelente (0.95→0.96). El balón
+  permanece prácticamente igual (0.30→0.29) y sigue perdiéndose como fondo (0.71), lo que
+  confirma que el aprendizaje activo mejoró la detección del balón en contextos de YouTube
+  pero no en el dominio más uniforme de SoccerNet.}
+  \label{fig:matriz1_soccer}
+\end{figure}
